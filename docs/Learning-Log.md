@@ -1,6 +1,6 @@
 Sprint 2
 
-## React
+## Frontend
 
 ### [Folder Structure](https://dev.to/pramod_boda/recommended-folder-structure-for-react-2025-48mc)
     - assets: static media assets
@@ -19,7 +19,8 @@ Sprint 2
     - index.css: custom CSS properties
     - config: app configuration, env variables
 
-### [React Documentation](https://react.dev/learn)
+### React
+- [React Documentation](https://react.dev/learn)
 - [Components](https://react.dev/learn/describing-the-ui)
     - must start with capital letter
 - [Component States](https://react.dev/learn/reacting-to-input-with-state)
@@ -63,6 +64,7 @@ Sprint 2
     - must start with 'use' followed by a capital letter
     - code inside the hook re-runs for every component re-render and they will receive the latest props and state
     - share stateful logic but not state itself
+- [WheelEvent Handler](https://www.tutorialspoint.com/reactjs/reactjs_wheelevent_handler.htm)
 
 ### Navigation/Routing
 - [Routes, Outlet](https://reactrouter.com/start/declarative/routing)
@@ -84,3 +86,7 @@ Sprint 2
 - [Tailwind classes](https://tailwind.build/classes)
 - [More Tailwind classes](https://www.tutorialspoint.com/tailwind_css/index.htm)
 - [TailwindPlay](https://play.tailwindcss.com/) -> Official Tailwind Sandbox
+- [Tailwind Viewport](https://www.w3tutorials.net/blog/how-to-fill-the-height-of-the-viewport-with-tailwind-css/)
+
+## Backend
+- [FastAPI Routing](https://apipark.com/techblog/en/fastapi-how-to-map-one-function-to-multiple-routes/)
