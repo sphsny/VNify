@@ -1,32 +1,34 @@
 # VNify -  a visual novel style web reader
 
-VNify is a **web-based reader interface**, that allows desktop readers to enhance their digital reading experience.  
-Imported **text sources are split into sentences, displayed in a clean, customisable interface, and stored in a library**.  
-Additionally, interactive in-built functions such as **navigation, progress saving, highlighting, annotating, pinning and a context-based dictionary** are accessible within the reader interface.
-
-## Project Vision
-
-**For** digital readers who frequently read books, articles, blog posts and other longer text formats in their web browser
-
-**Whose** attention is interfered by changing layouts, styles and visual clutter, whose sources and progress gets lost, and whose reading is interrupted by using additional external applications to store notes or use a dictionary
-
-**The** VNify web application
-
-**Is** a customisable web reader inspired by the Japanese visual novel genre
-
-**That** automatically splits imported sources into sentences, saves them in a library, and allows users to read text in a customisable interface that saves progress and adds interactive functions such as highlighting, note taking and an in-built dictionary
-
-**Different** from existing web-based solutions that offer limited functionality and solve only parts of the problems introduced by digital reading
-
-**VNify** combines all of the existing solutions into one platform that focuses on improving accessibility, motivation and cognitive engagement
+> VNify is a web-based reader interface that allows desktop readers to import and store long text sources in a library, and display them as advanceable, segmented sentences, in a customisable reader interface.
+Interactive features include navigation, progress saving, highlighting, annotating, pinning and a context-based dictionary.
+Each text source gets processed in the backend, but is stored locally in the user's browser only, following a privacy-first approach.
+A chrome extension and pre-fetched sources help users to import text and get started.
 
 ## Contribution
 
-This final-year dissertation investigates whether an implemented web reader interface can improve the problems introduced by digital environments, such as interrupted attention, shallow processing and disorientation, and increase reading motivation, engagement, comprehension and speed.
+This final-year dissertation investigates whether the implemented web reader interface can create a reading environment that reduces cognitive load and increases reading motivation. The app focuses on the potential of customisation and interactive features, and introduces segmented/sentenced-based reading, inspired by the Japanese 'visual novel' game genre. The features are designed to counter the problems introduced by digital environments, such as interrupted attention, shallow processing and disorientation.
 
-The project contributes to existing literature that explores the effects of digital reading, particularly in regards to web reading, and combines existing solutions into one reader interface, that focuses on the potential of customisation and interactive features, and introduces sentenced based reading that is inspired by the Japanese 'visual novel' game genre. The application builds upon established findings to justify its design choices, and uses Codesign for its development.
+The final deliverable is a fully working hosted web application, that allows a user to upload different text sources, read them in the customisable reader interface, and use the in-built interactive functions. It is developed in Agile sprints, using modern web application frameworks, and follows professional considerations and documentation throughout.
 
-The final deliverable is a fully working hosted web application, that allows a user to upload different text sources, read them in a customisable interface, and use in-built interactive functions. The web application is developed using common web application frameworks and follows professional considerations and documentation throughout.
+## Demo
+
+[Updated 02/12/2026]
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/images/reader.png" alt="VNify reader page" width="100%">
+    </td>
+    <td width="50%" align="center">
+      <img src="/docs/images/settings.png" alt="VNify settings page" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Reader</b> - advanceable textbox over custom background</sub></td>
+    <td align="center"><sub><b>Settings</b> - textbox preview with different customisation options</sub></td>
+  </tr>
+</table>
 
 ## Tech Stack
     
@@ -76,61 +78,60 @@ The final deliverable is a fully working hosted web application, that allows a u
 ## Folder Structure
 Created using `tree` command and adjusted to keep most relevant files (e.g. dependencies are excluded).
 ```bash
-├── README.md
+├── README.md                                  
 ├── backend
 │   ├── README.md
 │   ├── app
 │   └── tests
 ├── docs
-│   ├── Learning-Log.md
-│   ├── Reader.md
-│   ├── Sprints.md
-│   ├── System-Design.md
-│   └── Tech-Stack.md
+│   ├── Learning-Log.md                        # notes & references
+│   ├── Reader.md                              # reader architecture
+│   ├── Sprints.md                             # progress tracking
+│   ├── System-Design.md                       # system interactions
+│   └── Tech-Stack.md                          # used technologies
 └── frontend
     ├── README.md
-    ├── index.html
+    ├── index.html                             # site settings (icon, name, mode)
     ├── public
     ├── src
-    │   ├── App.tsx
+    │   ├── App.tsx                            # app entry point
     │   ├── api
-    │   │   └── client.ts
+    │   │   └── client.ts                      # backend api proxy
     │   ├── assets
-    │   │   ├── icon.svg
+    │   │   ├── icon.svg                       # custom icon
     │   ├── components
-    │   │   ├── layout
-    │   │   │   ├── AppShell.tsx
-    │   │   │   ├── ModeToggle.tsx
-    │   │   │   ├── NavBar.tsx
-    │   │   │   ├── PageLayout.tsx
-    │   │   │   └── Sidebar.tsx
-    │   │   ├── reader
-    │   │   │   ├── RevealText.tsx
-    │   │   │   ├── TextBox.tsx
-    │   │   │   └── TextBoxSettings.tsx
-    │   │   └── ui
+    │   │   ├── layout                         
+    │   │   │   ├── AppShell.tsx               # SPA layout with changing main content
+    │   │   │   ├── ModeToggle.tsx             # dark/light mode
+    │   │   │   ├── NavBar.tsx                 # navbar [icon][pages][modetoggle]
+    │   │   │   ├── PageLayout.tsx             # layout [left][main][right?] + background?
+    │   │   │   └── Sidebar.tsx                # sidebars with two sections each
+    │   │   ├── reader                         
+    │   │   │   ├── RevealText.tsx             # text reveal animation logic
+    │   │   │   ├── TextBox.tsx                # live textbox rendered with useRef
+    │   │   │   └── TextBoxSettings.tsx        # adjustable textbox settings
+    │   │   └── ui                             
     │   │       ├── button.tsx
     │   │       └── card.tsx
     │   ├── context
-    │   │   ├── TextBoxContext.ts
-    │   │   └── TextBoxProvider.tsx
-    │   ├── db.ts
-    │   ├── index.css
-    │   ├── main.tsx
+    │   │   ├── TextBoxContext.ts              # shared context for textbox
+    │   │   └── TextBoxProvider.tsx            # textbox context provider
+    │   ├── db.ts                              # indexedDB with dexie.js wrapper
+    │   ├── index.css                          # global styles
+    │   ├── main.tsx                           # router, context and app render
     │   ├── pages
-    │   │   ├── ImportPage.tsx
-    │   │   ├── LibraryPage.tsx
-    │   │   ├── ReaderPage.tsx
-    │   │   └── SettingsPage.tsx
+    │   │   ├── ImportPage.tsx                 
+    │   │   ├── LibraryPage.tsx                
+    │   │   ├── ReaderPage.tsx                 # text box, interaction
+    │   │   └── SettingsPage.tsx               # text box settings
     │   └── reader
     │       ├── autoMode.ts
-    │       ├── placeholder.ts
+    │       ├── placeholder.ts                 # placeholder text (introduction)
     │       ├── progressSound.ts
-    │       ├── sceneImage.ts
-    │       └── settings.ts
+    │       ├── sceneImage.ts                  # custom reader background
+    │       └── settings.ts                    # stored settings & default fallback
     └── vite.config.ts
 ```
-
 ---
 Developed at University of Plymouth  
 Supervised by Amir Aly
