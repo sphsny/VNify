@@ -1,25 +1,7 @@
-import { useEffect, useState } from 'react'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { TextBoxSettings } from '@/components/reader/TextBoxSettings'
-import { getMessage } from '@/api/client'
 
 export function SettingsPage() {
-  const [message, setMessage] = useState<string | null>(null)
-
-  // sprint 1 checkpoint (FastAPI proxy)
-  useEffect(() => {
-    let ignore = false
-    getMessage()
-      .then((data) => {
-        if (!ignore) setMessage(data.msg)
-      })
-      .catch(() => {
-        if (!ignore) setMessage('Backend not reachable')
-      })
-    return () => {
-      ignore = true
-    }
-  }, [])
 
   return (
     <PageLayout
@@ -47,8 +29,6 @@ export function SettingsPage() {
     >
       {/* display text box settings component from TextBoxSettings.tsx */}
       <TextBoxSettings />
-      {/* sprint 1 checkpoint, will be moved */}
-      <p className="mx-auto max-w-5xl px-6 pb-2 text-xs text-muted-foreground">backend: {message ?? 'loading…'}</p>
     </PageLayout>
   )
 }

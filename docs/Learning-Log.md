@@ -65,11 +65,19 @@ Sprint 2
     - code inside the hook re-runs for every component re-render and they will receive the latest props and state
     - share stateful logic but not state itself
 - [WheelEvent Handler](https://www.tutorialspoint.com/reactjs/reactjs_wheelevent_handler.htm)
+- [input](https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable)
 
 ### Navigation/Routing
 - [Routes, Outlet](https://reactrouter.com/start/declarative/routing)
 - [BrowserRouter](https://www.geeksforgeeks.org/reactjs/browserrouter-in-react/)
 - [Link, NavLink and useNavigate](https://www.geeksforgeeks.org/reactjs/link-and-navlink-components-in-react-router-dom/)
+
+### TypeScript
+- [Assertions](https://dev.to/ayako_yk/typescript-type-assertions-and-const-assertions-3lf1)
+- [File uploads](https://www.youtube.com/watch?v=iM4Pz-9oyiE)
+- [Best practices](https://www.w3schools.com/typescript/typescript_best_practices.php)
+- [DOM](https://www.theodinproject.com/lessons/foundations-dom-manipulation-and-events)
+- [Async/Await](https://zetcode.com/typescript/async-await/)
 
 ### UI
 
@@ -89,4 +97,25 @@ Sprint 2
 - [Tailwind Viewport](https://www.w3tutorials.net/blog/how-to-fill-the-height-of-the-viewport-with-tailwind-css/)
 
 ## Backend
+
+- [GitHub FastAPI+React+TS+Vite Template](https://github.com/fastapi/full-stack-fastapi-template)
+- [GitHub FastAPI+React+TS+Vite Tutorial](https://github.com/jmedia65/fastapi-react-full-stack)
 - [FastAPI Routing](https://apipark.com/techblog/en/fastapi-how-to-map-one-function-to-multiple-routes/)
+- [Pydantic Models](https://fastapi.tiangolo.com/tutorial/request-form-models/)
+- [Form Data](https://fastapi.tiangolo.com/tutorial/request-forms/#define-form-parameters)
+- [Form Models](https://fastapi.tiangolo.com/tutorial/request-form-models/)
+- [File request](https://fastapi.tiangolo.com/tutorial/request-files/)
+- [File validation](https://www.pyinns.com/python/web-development/fastapi-file-upload-uploadfile-validation-2026)
+- [Response Model](https://fastapi.tiangolo.com/tutorial/response-model/)
+- [Status Codes](https://fastapi.tiangolo.com/tutorial/response-status-code/)
+- [Text Extraction](https://www.pyinns.com/python/web-scraping/text-extraction-python-2026-modern-techniques-best-practices)
+- [HTML extraction](https://www.scrapingbee.com/blog/parsel-python/)
+- [HTML clean up](https://www.pyinns.com/python/web-scraping/extracting-data-from-selectorlist-python-2026-best-practices)
+- [enumerate()](https://www.pyinns.com/python/built-in-function/enumerate-python-2026-index-value-iteration-modern-patterns-best-practices)
+- [dict.get()](https://www.pyinns.com/python/built-in-function/dict-get-python-2026-safe-key-access-default-values-modern-best-practices)
+- [collections, file reading](https://www.pyinns.com/python/efficient-code/fast-python-2026-polars-numba-uv)
+- [JSON validation](https://www.pyinns.com/python/efficient-code/orjson-python-fast-json-2026)
+
+## Data Storage
+- [Dexie.js](https://grokipedia.com/page/Dexiejs)
+- [Dexie.js Practical Guide](https://dzone.com/articles/dexis-js-holistic-guide)
