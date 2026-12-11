@@ -70,7 +70,7 @@ class Asset(SourceModel):
 
 
 # both treated as sentence in the reader based on type
-Sentence = Annotated[Sentence | Asset, Field(discriminator="type")]
+Sentences = Annotated[Sentence | Asset, Field(discriminator="type")]
 
 
 class AssetData(SourceModel):
@@ -90,7 +90,7 @@ class Source(SourceModel):
 
     metadata: Metadata
     toc: list[TableOfContents] = Field(default_factory=list)
-    sentences: list[Sentence] = Field(default_factory=list)
+    sentences: list[Sentences] = Field(default_factory=list)
     assets: dict[str, AssetData] = Field(default_factory=dict)
 
 
@@ -100,4 +100,4 @@ class TextImport(BaseModel):
     The raw text pasted into the import page.
     """
 
-    text: str = Field(min_length=1, max_length=1000000) # just the pasted text, up to 1mil chars
+    text: str = Field(min_length=1, max_length=3000000) # just the pasted text, up to 3 mil chars
