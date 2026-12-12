@@ -7,8 +7,6 @@
 #   2. clean_text.py - cleaning each paragraph                      <-- tested here
 #   3. split_sentences.py - map paragraphs to sentences
 
-from pathlib import Path
-
 import pytest
 
 from app.clean_text import clean_text

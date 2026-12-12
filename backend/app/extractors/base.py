@@ -5,6 +5,7 @@
 # (lines = smallest unit, single line, handled in frontend)
 
 from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from ..schemas import AssetData

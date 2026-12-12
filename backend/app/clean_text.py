@@ -17,6 +17,7 @@
 
 import unicodedata
 
+
 # runs on every paragraph after format-specific text extraction
 def clean_text(text: str) -> str:
     """

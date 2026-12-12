@@ -7,7 +7,7 @@
 import re
 from pathlib import Path
 
-from .base import RawSection, RawParagraph, RawSource
+from .base import RawParagraph, RawSection, RawSource
 
 
 # extract text from .txt file, run extract_text, and return raw text source
