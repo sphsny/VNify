@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
+import type { KeyboardEvent } from 'react'
 import { PageLayout } from '@/components/layout/PageLayout'
-// file upload endpoint
-import { getMessage, importFile, importText } from '@/api/client'
+// file upload endpoints
+import { getMessage, importFile, importText, importUrl } from '@/api/client'
+// the Source models the backend returns
+import type { Sentences, Source, TableOfContents } from '@/api/client'
 // shadcn/ui components
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -12,11 +15,37 @@ import { Input } from '@/components/ui/input'
 /*
 TO DO:
 [x] file upload (pdf, epub, txt) + handling (send file/raw text to backend)
-[ ] add clear file/input button and reset fields after saving
-[ ] URL support
-[ ] display processedSource in preview with adjustable fields (maybe clickable chapters -> sentences inside each chapter)
+[x] add clear file/input button and reset fields after saving
+[x] URL input
+[x] display processedSource in preview with adjustable fields
+  [ ] clickable chapters linking to startIndex of its sentences
 [ ] save in IndexedDB and re-index changes before saving
 */
+
+// toc preview, section by section
+function tocPreview(toc: TableOfContents[]): string {
+  return toc
+    .map((section) => {
+      const indent = '   '.repeat(Math.max(0, section.level - 1)) // subsections are tabbed by level
+      return `${indent}${section.title} (lines: ${section.startIndex}-${section.endIndex})` // displays the lines/sentences belonging to the section
+    })
+    .join('\n') // every section on new line
+}
+
+// sentence preview, one sentence per line in the processed text box
+function sentencePreview(sentences: Sentences[]): string {
+  return sentences
+    .map((sentence) => {
+      // if sentence of type text, return sentence_id and sentence text
+      if (sentence.type === 'text') return `${sentence.sentenceId}  ${sentence.text}`
+
+      // else if sentence of type image, return assetId if no caption, or assetId and caption 
+      return sentence.caption === null
+        ? `[image: ${sentence.assetId}]`
+        : `[image: ${sentence.assetId}, ${sentence.caption}]`
+    })
+    .join('\n') // every sentence on new line
+}
 
 // layout: left | main
 export function ImportPage() {
@@ -38,15 +67,24 @@ export function ImportPage() {
     }
   }, [])
 
-  // states
+  // source/input states
   const [raw, setRaw] = useState('') // raw text state
   const [file, setFile] = useState<File | null>(null) // file state
+  const [url, setUrl] = useState('') // url state
   const [uploading, setUploading] = useState(false) // uploading state
+  const [saving, setSaving] = useState(false) // saving to library state
   const [error, setError] = useState<string | null>(null) // error state
   // processed source from backend
-  const [source, setSource] = useState<unknown>(null) // source state, editable in preview
+  const [source, setSource] = useState<Source | null>(null) // source state
+  // metadata fields from the returned source, editable before saving
+  const [title, setTitle] = useState('')
+  const [author, setAuthor] = useState('')
+  // toc and processed text from the returned source, editable before saving
+  const [toc, setToc] = useState('')
+  const [processedText, setProcessedText] = useState('')
   // preview states
   const [saved, setSaved] = useState(false) // save to library state
+  const [savedAs, setSavedAs] = useState('') // saved as title
   const [cover, setCover] = useState<string | null>(null) // cover image state
 
   // read file
@@ -66,9 +104,81 @@ export function ImportPage() {
     setCover(URL.createObjectURL(image)) // temp save
   }
 
+  // tab indents inside the toc box so that subsections can be created intuitively
+  function indentToc(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== 'Tab') return // only run this when Tab is pressed, rest normal
+
+    event.preventDefault() // prevent default where tab would exit the input box
+
+    // insert the tab at current location
+    const field = event.currentTarget
+    field.setRangeText('   ', field.selectionStart, field.selectionEnd, 'end') // replace input with new string https://docs.w3cub.com/dom/htmlinputelement/setrangetext cool function
+
+    setToc(field.value) // update toc
+  }
+
+  // only one active source allowed at a time
+  const active = file !== null ? 'file' : url.trim() !== '' ? 'url' : raw.trim() !== '' ? 'text' : null
+
+  // lock the other two inputs that are not the active field
+  function locked(field: 'file' | 'url' | 'text') {
+    return active !== null && active !== field
+  }
+
+  // clear button which clears the active input and resets the states
+  function clearInput() {
+    setFile(null)
+    setUrl('')
+    setRaw('')
+    setError(null)
+  }
+
+  // save button, clears the page for the next import
+  async function handleSave() {
+    if (saved) return // already saved
+    if (source === null) return // nothing to save
+
+    // the title is the library key, so it has to be filled in (and unique)
+    if (title.trim() === '') {
+      setError('The source needs a title to be saved.')
+      return // content is kept
+    }
+
+    // update saved states
+    setSaving(true)
+    setError(null)
+
+    try {
+      // write to indexeddb/dexie
+      
+      // update saved states
+      setSavedAs(title.trim()) // remove any whitespaces before/after
+      setSaved(true)
+
+      clearInput() // clear the import states
+
+      // clear the source states
+      setSource(null)
+      setTitle('')
+      setAuthor('')
+      setToc('')
+      setProcessedText('')
+
+      // clear the cover preview 
+      if (cover !== null) URL.revokeObjectURL(cover)
+      setCover(null)
+
+    // if saving fails, keep everything on the page, e.g. title exists already or other errors
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Saving to library failed.') // save error
+    } finally {
+      setSaving(false) // not saved
+    }
+  }
+
   // send file to backend for processing
   async function handleUpload() {
-    if (!file && raw.trim() === '') return // nothing if no file/raw text
+    if (!file && url.trim() === '' && raw.trim() === '') return // nothing if no file/url/raw text
 
     // update status
     setUploading(true)
@@ -76,17 +186,22 @@ export function ImportPage() {
 
     // send file or raw text (importFile/importText) to backend and await response (via client.ts)
     try {
-      if (file) {
-        const processedSource = await importFile(file)
-        setSource(processedSource) // set the returned processed text as active source
-      } else {
-        const processedSource = await importText(raw)
-        setSource(processedSource) // set the returned processed text as active source
-      }
+      let processedSource: Source // source object from backend
+      // call the corresponding post endpoint
+      if (file) processedSource = await importFile(file)
+      else if (url.trim() !== '') processedSource = await importUrl(url.trim())
+      else processedSource = await importText(raw)
+
+      setSource(processedSource) // set returned processed text as source
+      setTitle(processedSource.metadata.title) // set title from source metadata
+      setAuthor(processedSource.metadata.author) // set author from source metadata
+      setToc(tocPreview(processedSource.toc)) // set toc and preview from source toc
+      setProcessedText(sentencePreview(processedSource.sentences)) // set text and preview from source sentences
+      setSaved(false) // not saved yet, only upon clicking save button
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Import failed.') // import error
     } finally {
-      setUploading(false) // update status false upon completion
+      setUploading(false) // update uploading status upon completion
     }
   }
 
@@ -104,27 +219,39 @@ export function ImportPage() {
                 <ol className="list-decimal space-y-1 pl-5 marker:text-primary">
                   <li>Upload your source</li>
                   <li>Check extracted content and adjust where needed</li>
-                  <li>Read from library</li>
+                  <li>Save & read from library</li>
                 </ol>
               </section>
 
               <section className="space-y-2">
                 <h3 className="text-base font-bold text-primary">── # Supported types ──</h3>
                 <ul className="list-disc space-y-1 pl-5 marker:text-primary">
-                  <li>TEXT</li>
-                  <li>URL</li>
-                  <li>EPUB</li>
-                  <li>PDF</li>
+                  <li>raw text or .txt file</li>
+                  <li>.epub files</li>
+                  <li>.pdf files</li>
+                  <li>URL site fetching</li>
                 </ul>
               </section>
+
+              <p>or select existing sources that use the public domain library.</p>
             </div>
+            
           ),
         },
         {
           title: 'How data is stored',
-          content: <p className="text-sm text-muted-foreground">
-            Uploaded text stays in your local browser.
-            User data synced to the cloud gets mapped to your source without ever seeing its content.</p>,
+          content:(
+            <div className="space-y-4 text-sm text-muted-foreground">
+              <ol className="list-none space-y-1 marker:text-primary">
+                <li>Uploaded text stays in your local browser.</li>
+                <li>Synced user data is mapped to indeces without seeing the source contents.</li>
+                <li>Read imported sources from the <a className="underline" href="/library">Library</a>.</li>
+                <li>✮ ⋆ ˚｡𖦹 ⋆｡°✩</li>
+                <li>Check out the open-source code on GitHub:</li>
+                <a className="text-accent" href="https://github.com/sphsny/VNify">GitHub.com/sphsny/VNify</a>
+              </ol>
+            </div>
+          ),
         },
       ]}
     >
@@ -137,18 +264,19 @@ export function ImportPage() {
 
         <Separator />
 
-        {/* file upload, eventually: file/url/raw */}
+        {/* file upload, file/url/raw */}
         <div className="grid grid-cols-[28rem_1fr] gap-4">
 
           {/* file upload */}
           <section className="space-y-4">
             <Label className="text-base">File Upload</Label>
 
-            <label
-              className={"h-44 w-full rounded-2xl border border-border grid cursor-pointer place-items-center border-dashed text-sm text-muted-foreground transition-colors hover:border-ring"}>
+            <label // pointer disabled when locked + dimmed box
+              className={`h-44 w-full rounded-2xl border border-border grid place-items-center border-dashed text-sm text-muted-foreground transition-colors ${locked('file') ? 'pointer-events-none opacity-50' : 'cursor-pointer hover:border-ring'}`}>
               <input
                 type="file"
                 accept=".txt,.epub,.pdf" // accept txt, epub, pdf
+                disabled={locked('file')} // disable input if locked
                 className="sr-only"
                 onChange={(event) => {
                   void readFile(event.target.files?.[0])
@@ -168,18 +296,42 @@ export function ImportPage() {
               id="raw-upload"
               value={raw}
               onChange={(event) => setRaw(event.target.value)} // update state upon change
+              disabled={locked('text')} // disable input if locked
               placeholder="Paste your text here"
               className={"h-44 w-full rounded-2xl border border-border leading-relaxed"}
             />
           </section>
         </div>
 
+        {/* url input */}
+        <section className="space-y-2">
+          <Label htmlFor="url-upload" className="text-base">
+            URL Upload
+          </Label>
+          <Input
+            id="url-upload"
+            type="url"
+            value={url}
+            onChange={(event) => setUrl(event.target.value)} // update state upon change
+            disabled={locked('url')} // disable input if locked
+            placeholder="https://wikipedia.org/wiki/Visual_novel"
+          />
+        </section>
+
         {/* upload button, send file/text to backend */}
         <div className="flex items-center gap-3">
           <Button
             onClick={handleUpload} // call handleUpload function
-            disabled={(!file && raw.trim() === '') || uploading}> {/* disable if no input, or currently uploading */}
+            disabled={(!file && url.trim() === '' && raw.trim() === '') || uploading}> {/* disable if no input, or currently uploading */}
             Upload
+          </Button>
+
+          {/* clear button, empty the input/clear states */}
+          <Button
+            variant="outline"
+            onClick={clearInput}
+            disabled={active === null || uploading}> {/* disable when no active input, or uploading true */}
+            Clear
           </Button>
 
           {/* display error message if upload error */}
@@ -188,8 +340,13 @@ export function ImportPage() {
         </div>
 
         <section className="space-y-3">
-          <div className="flex flex-wrap items-baseline">
+          <div className="flex flex-wrap items-baseline gap-3">
             <h2 className="text-lg font-medium">Adjustable Preview</h2>
+
+            {/* info next to the h2 */}
+            <span className="text-sm text-muted-foreground">
+              [ numbers are sentence indices ]
+            </span>
           </div>
 
           {/* fixed row height for left/right containers, fraction takes available space by percentage */}
@@ -200,18 +357,24 @@ export function ImportPage() {
               <div className="flex gap-4">
                 <div className="flex flex-1 flex-col gap-4">
                 
-                {/* title */}
+                {/* title from metadata, filename or "" for pasted text */}
                   <div className="grid gap-1">
                     <p className="text-sm">Title</p>
                     <Input
                       placeholder="Title"
+                      value={title}
+                      onChange={(event) => setTitle(event.target.value)}
                     />
                   </div>
 
-                {/* author */}
+                {/* author from metadata, or placeholder if none */}
                   <div className="grid gap-1">
                     <p className="text-sm">Author</p>
-                    <Input placeholder="Author"/>
+                    <Input
+                      placeholder="Author"
+                      value={author}
+                      onChange={(event) => setAuthor(event.target.value)}
+                    />
                   </div>
                 </div>
 
@@ -238,7 +401,11 @@ export function ImportPage() {
               <div className="flex flex-1 flex-col gap-1">
                 <p className="text-sm">Table Of Contents</p>
                 <Textarea
-                  placeholder={"Chapter 1\n   Subchapter 1"}
+                  // after section is edited, sentences need to be re-indexed
+                  value={toc}
+                  onChange={(event) => setToc(event.target.value)}
+                  onKeyDown={indentToc} // if key down is tab, add an indent
+                  placeholder={"Chapter 1\n   Subchapter 1\n\nCreate nested sections with tab."}
                   className="flex-1 field-sizing-fixed overflow-y-auto" // fixed box size
                 />
               </div>
@@ -248,7 +415,10 @@ export function ImportPage() {
             <div className="flex flex-col gap-1">
               <p className="text-sm">Processed Text</p>
               <Textarea
-                placeholder={"This is sample sentence,\nfeaturing two lines.\n\nParagraphs are separated by a blank line."}
+                // re-indexing of sentences needed upon editing
+                value={processedText}
+                onChange={(event) => setProcessedText(event.target.value)}
+                placeholder={"This is a sample sentence,\nfeaturing two lines.\n\nParagraphs are separated by a blank line."}
                 className="flex-1 field-sizing-fixed overflow-y-auto" // fixed box size
               />
             </div>
@@ -256,14 +426,14 @@ export function ImportPage() {
 
           {/* save button, on click save to library, after saving, link to reader ui */}
           <div className="flex items-center gap-3">
-            <Button onClick={() => setSaved(true)} disabled={source === null}> {/* mark as saved and change the label, disabled when no active source (nothing to save) */}
+            <Button onClick={() => void handleSave()} disabled={(source === null && !saved) || saving}> {/* when saved, change the label and redirect; disabled when no active source (nothing to save) */}
               {saved ? 'Start reading' : 'Save to library'}
             </Button>
 
             {/* confirmation to the right of the button after saving, add !error after api works */}
             {saved && (
               <p className="text-sm text-muted-foreground">
-                Saved as 
+                Saved as {savedAs} {/* saved as title name, which is the key for the local library */}
               </p>
             )}
 

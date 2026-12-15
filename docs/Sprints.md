@@ -1,88 +1,97 @@
 ### Sprint 1
-- Tech Stack definition ✔
-- Frontend workspace set up ✔
-- Backend workspace set up ✔
-- API vite proxy connection ✔
+[x] Tech Stack definition
+[x] Frontend workspace set up
+[x] Backend workspace set up
+[x] API vite proxy connection
 
 ### Sprint 2
-- UI prototype (frontend)
-    - create wireframes ✔
-    - page routing ✔
-    - navbar + page layouts ✔
-    - reader architecture & feature definition ✔
-    - reader UI prototype ✔
-        - ADV textbox + chapter box, progress button ✔
-        - NVL mode
-        - customisable settings + static preview on the settings page ✔
-        - store textbox settings in localStorage ✔
-        - save custom background image in IndexedDB ✔
-    - basic interaction for reader ✔
-        - click, enter, space, arrow keys
-        - left-to-right animated reveal, progress to complete sentence ✔
-        - auto mode, progress sound + settings
+Frontend Prototype
+- [x] create wireframes
+- [x] page routing
+- [x] navbar + page layouts
+- [x] reader architecture & feature definition
+- [x] reader UI prototype
+    - [x] ADV textbox + chapter box, progress button
+    - [ ] NVL mode
+    - [x] customisable settings + static preview on the settings page
+    - [x] store textbox settings in localStorage
+    - [x] save custom background image in IndexedDB
+- [x] basic interaction for reader
+    - [x] click, enter, space, arrow keys
+    - [x] left-to-right animated reveal, progress to complete sentence
+    - [ ] auto mode, progress sound + settings
 
 ### Sprint 3
-- Import page
-    - accept txt and epub
-    - adjust source metadata
+- [x] Import page
+    - [x] accept text input
+    - [x] accept .txt, .epub. .pdf files
+    - [x] accept URL
+    - [x] adjust source metadata, TOC and sentences
 
-- Text processing pipeline (backend)
-    - source upload
-    - text processing
-    - display in reader UI
+- [ ] Text processing pipeline
+    - [x] endpoints and working frontend-backend connection
+    - [x] models and JSON validation
+    - [x] text processing pipeline
+        - [x] clean text
+        - [x] split sentences
+        - [x] return Source object
+    - [ ] asset handling (base64?)
 
-- TXT and EPUB support
-    - extract meta data
-    - establish table of contents
-    - sentence splitting (correct formatting, clean text)
-    - display adjustable preview in import page
-    - extract graphics
+- [x] .txt/text support
+    - [x] extract text, pass through pipeline, and return Source (no metadata/toc etc.)
+
+- [ ] EPUB support
+    - [ ] meta data
+    - [ ] assets
+    - [ ] toc
+    - [ ] sentences match toc
 
 ### Sprint 4
-- User functions (icon toolbar)
-    - bar with interactive features, expandable
-    - draggable/resizable textbox
-    - backlog mode
-    - bookmark, pin, highlight, note -> listed in sidebars through IndexedDB, click to jump to position in text
+- [ ] Library
+    - [ ] save source in library with IndexedDB and re-index before saving
+    - [ ] save and access saved user data (bookmarks, notes etc.) through library
+    - [ ] add sorting/filtering etc. on library page
 
-- Library
-    - keep source in library through IndexedDB
-    - access user saved data (bookmarks, notes etc.) through library
+- [ ] User functions (icon toolbar)
+    - [ ] bar with interactive features, expandable
+    - [ ] draggable/resizable textbox
+    - [ ] backlog (scrolling) mode
+    - [ ] bookmark, pin, highlight, note -> listed in sidebars, click to jump to position in text
 
 ### Sprint 5
-- New User guidance
-    - adjust introduction text
+- [ ] New User guidance
+    - [ ] adjust introduction text
 
-- Customisation
-    - create custom icons for app, icon bar, ctc
-    - presets for themes
-    - allow user to save themes
-    - improvements from user prototype testing
+- [ ] Customisation
+    - [ ] create custom icons for app, icon bar, ctc
+    - [ ] presets for themes
+    - [ ] allow user to save themes
+    - [ ] improvements from user prototype testing
 
-- MVP complete, test with users, adjust
+- [ ] MVP complete, test with users, adjust
 
 ### Sprint 6
-- PDF and URL support
-- Edge & Corner Tests
+- [ ] PDF and URL support
+- [ ] Edge & Corner Tests
 
 ### Sprint 7
-- In-built dictionary implementation
-    - allow to click on a word in the displayed text
-    - return something ('dictionary' not defined yet) - is it an english dictionary for capturing meaning in context? does it support translation to other languages? where to even get a dictionary? is there an api?
-    - save stored vocabulary in bottom right sidebar
+- [ ] In-built dictionary implementation
+    - [ ] allow to click on a word in the displayed text
+    - [ ] return something ('dictionary' not defined yet) - is it an english dictionary for capturing meaning in context? does it support translation to other languages? where to even get a dictionary? is there an api?
+    - [ ] save stored vocabulary in bottom right sidebar
 
 ### Sprint 8
-- User authentication
-- Cloud storage
+- [ ] User authentication
+- [ ] Cloud storage
 
 ### Sprint 9
-- Chrome extension
+- [ ] Chrome extension
 
 ### Sprint 10
-- UAT & Fixes
+- [ ] UAT & Fixes
 
 ### Sprint 11
 - Buffer
 
 ### No Sprint
-- Deploy
+- [ ] Deploy

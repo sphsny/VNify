@@ -21,7 +21,7 @@ def extract_txt(data: bytes, filename: str) -> RawSource:
 
 
 # extract raw text from .txt or input form box and return raw text source
-def extract_text(text: str, title: str = "Untitled") -> RawSource:
+def extract_text(text: str, title: str = "") -> RawSource:
     # normalise line endings
     text = text.replace("\r\n", "\n").replace("\r", "\n")
 

@@ -6,7 +6,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 from pydantic.alias_generators import to_camel
 
 # schemas shown in http://localhost:8000/docs#/
@@ -75,11 +75,11 @@ Sentences = Annotated[Sentence | Asset, Field(discriminator="type")]
 
 class AssetData(SourceModel):
     """
-    Base-64 encoded binary assets, used for images/cover.
+    Base-64 encoded binary assets, used for images/cover. Base-64 because JSON can only hold text.
     """
 
-    mime_type: str
-    data: str
+    mime_type: str # e.g. image/png
+    data: str # image as bytes (base64 text)
 
 
 class Source(SourceModel):
@@ -101,3 +101,12 @@ class TextImport(BaseModel):
     """
 
     text: str = Field(min_length=1, max_length=3000000) # just the pasted text, up to 3 mil chars
+
+
+# url import
+class URLImport(BaseModel):
+    """
+    The address of a web page pasted into the import page.
+    """
+
+    url: HttpUrl # pydantic HTTP validation, TLD and host required https://pydantic.dev/docs/validation/1.10/usage/types/#urls
