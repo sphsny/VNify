@@ -1,12 +1,16 @@
 [project]
 name = "backend"
 version = "0.1.0"
-description = "Add your description here"
+description = "VNify backend"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "ebooklib>=0.21",
     "fastapi[standard]>=0.162.5",
+    "pillow>=13.0.0",
     "pyjwt[crypto]>=2.15.1",
+    "pymupdf>=2.2",
 ]
 
 [dependency-groups]
