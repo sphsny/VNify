@@ -30,6 +30,25 @@ The final deliverable is a fully working hosted web application, that allows a u
   </tr>
 </table>
 
+## Run locally
+
+Terminal 1 (Backend):
+```
+cd backend
+uv run fastapi dev app/main.py
+```
+Code Checks: `npm run lint`, `npx eslint <single file>`
+Tests: `npm test`
+
+Terminal 2 (Frontend):
+```
+cd frontend
+npm run dev
+```
+
+Code Checks: `ruff check`
+Tests: `pytest`
+
 ## Tech Stack
     
 **Frontend**<br>
@@ -82,7 +101,24 @@ Created using `tree` command and adjusted to keep most relevant files (e.g. depe
 ├── backend
 │   ├── README.md
 │   ├── app
-│   └── tests
+│   │   ├── extractors                         # type-specific text extractors, called from main.py
+│   │   │   ├── base.py                        # intermediate schemas during processing
+│   │   │   ├── epub.py                        # EPUB support, ebooklib epub object + HTML parsing
+│   │   │   ├── pdf.py                         # (PDF support, PyMuPDF)
+│   │   │   ├── text.py                        # TXT/text support
+│   │   │   └── url.py                         # (URL support, url fetching + html parsing)
+│   │   ├── clean_text.py                      # clean text e.g. hidden unicode
+│   │   ├── main.py                            # endpoints for the uploads
+│   │   ├── pipeline.py                        # process RawSource from extractors, section/sentence indexing
+│   │   ├── schemas.py                         # JSON pydantic schemas for the RawSource contents
+│   │   └── split_sentences.py                 # sentence splitting e.g. rules for sentence endings
+│   └── tests                                  # tests
+│       ├── test_clean_text.py
+│       ├── test_epub_extractor.py
+│       ├── test_main.py
+│       ├── test_pipeline.py
+│       ├── test_split_sentences.py
+│       └── test_text_extractor.py
 ├── docs
 │   ├── Learning-Log.md                        # notes & references
 │   ├── Reader.md                              # reader architecture

@@ -28,25 +28,26 @@ Frontend Prototype
     - [x] accept URL
     - [x] adjust source metadata, TOC and sentences
 
-- [ ] Text processing pipeline
+- [x] Text processing pipeline
     - [x] endpoints and working frontend-backend connection
     - [x] models and JSON validation
     - [x] text processing pipeline
         - [x] clean text
         - [x] split sentences
         - [x] return Source object
-    - [ ] asset handling (base64?)
 
 - [x] .txt/text support
     - [x] extract text, pass through pipeline, and return Source (no metadata/toc etc.)
 
-- [ ] EPUB support
-    - [ ] meta data
+- [x] EPUB support
+    - [x] meta data
     - [ ] assets
-    - [ ] toc
-    - [ ] sentences match toc
+    - [x] toc
+    - [x] sentences match toc
 
-### Sprint 4
+- [ ] Asset handling (base64?)
+
+### Sprint 4 (over the winter break)
 - [ ] Library
     - [ ] save source in library with IndexedDB and re-index before saving
     - [ ] save and access saved user data (bookmarks, notes etc.) through library
@@ -57,6 +58,11 @@ Frontend Prototype
     - [ ] draggable/resizable textbox
     - [ ] backlog (scrolling) mode
     - [ ] bookmark, pin, highlight, note -> listed in sidebars, click to jump to position in text
+
+- [ ] Catch-up from last sprints
+    - [ ] NVL mode
+    - [ ] auto mode + progress sound & their settings
+    - [ ] asset handling
 
 ### Sprint 5
 - [ ] New User guidance
